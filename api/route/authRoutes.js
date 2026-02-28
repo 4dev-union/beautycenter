@@ -1,17 +1,17 @@
 import express from "express"
 
 import {
-  registerController,
-  loginController,
-  logoutController,
-  forgotPasswordController,
+  register,
+  login,
+  logout,
+  forgotPassword,
 } from "../controllers/authController.js"
 
 const router = express.Router()
 
-router.post("/register", registerController)
-router.post("/login", loginController)
-router.post("/logout", logoutController)
-router.post("/forgotPassword", forgotPasswordController)
+router.post("/register", register)
+router.post("/login", login)
+router.post("/logout", logout)
+router.post("/forgotPassword", forgotPassword)
 
 export default router
