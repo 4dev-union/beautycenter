@@ -1,40 +1,46 @@
-import express from "express"
-import mongoose from "mongoose"
-import dotenv from "dotenv"
-import authRouter from "./route/authRoutes.js"
-import cookieParser from "cookie-parser"
+import express from "express";
+import dotenv from "dotenv";
+import mongoose from "mongoose";
+import authRouter from "./route/authRoutes.js";
+import gigRouter from "./route/gigRoutes.js";
+import cookieParser from "cookie-parser";
 import cors from "cors";
-dotenv.config()
+// dotenv kurulumu
+dotenv.config();
 
-const app = express()
+// Express uygulması oluştur
+const app = express();
 
-app.use(express.json())
+// İsteğin body'sini işle
+app.use(express.json());
 
-
+// İstekle gelen cookie'leri işle
 app.use(cookieParser());
 
-app.use(cors({
-  origin: "http://localhost:5170", 
-  methods: ["GET", "POST", "DELETE", "PATCH"],
-  credentials: true
-}));
+// Cors hatalarının önüne geçmek için header ekle
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE"],
+    credentials: true,
+  })
+);
 
-
-app.get("/", (req, res) => {
-  res.send("ROOT WORKING ✅");
-});
-
+// Veri tabanı ile iletişime geç
 mongoose
   .connect(process.env.DATABASE_URL)
-  .then(() => console.log("MongoDB connect successful ✅"))
-  .catch((err) => console.log("MongoDB connect mistake ❌", err))
+  .then(() => {
+    console.log(`⚡️Veri tabanına başarıyla bağlanıldı.`);
+  })
+  .catch((err) => {
+    console.log(`❌ Veri tabanına bağlanırken bir hata oluştu`, err);
+  });
+
+// Routeları oluştur (uygulamaya tanıt)
+app.use("/api/auth", authRouter);
+app.use("/api/gig", gigRouter);
 
 
-
-app.use("/api/auth", authRouter)
-
-const PORT = process.env.PORT || 3001
-
-app.listen(PORT, () => {
-  console.log(`Server is working on ${PORT} 🚀`)
-})
+app.listen(process.env.PORT, () => {
+  console.log(`Server ${process.env.PORT} portunda çalışıyor...`);
+});
